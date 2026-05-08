@@ -1,0 +1,266 @@
+=====================================================
+【①props,children,条件付きレンダー,リストのレンダー】
+=====================================================
+
+1. Props（プロップス）の解答
+Propsは**「親から子へ渡される引数」**です。
+
+JavaScript
+import React from 'react';
+
+// ① 入門
+function Greeting(props) {
+  return <h1>こんにちは、{props.name}さん！</h1>;
+}
+
+// ② 基礎
+function UserProfile(props) {
+  return (
+    <p>名前：{props.name} / 年齢：{props.age}歳</p>
+  );
+}
+
+// ③ 初級：分割代入とデフォルト値
+// 実務ではこの書き方が最も一般的です
+function User({ name, role = "一般ユーザー" }) {
+  return (
+    <div>
+      <p>名前: {name}</p>
+      <p>役職: {role}</p>
+    </div>
+  );
+}
+
+// ④ 発展：オブジェクトを丸ごと渡す
+function Product({ product }) {
+  return (
+    <div>
+      <h3>{product.name}</h3>
+      <p>価格: {product.price}円</p>
+      <p>在庫: {product.stock}個</p>
+    </div>
+  );
+}
+
+// 呼び出し例
+export default function PropsPractice() {
+  const item = { name: "コーヒー豆", price: 1200, stock: 5 };
+  return (
+    <>
+      <Greeting name="田中" />
+      <UserProfile name="佐藤" age={30} />
+      <User name="鈴木" /> {/* roleはデフォルト値になる */}
+      <Product product={item} />
+    </>
+  );
+}
+💡 勘違いしやすいポイント
+Propsは読み取り専用： コンポーネントの中で props.name = "新ネーム" のように値を書き換えることはできません。これを「イミュータブル（不変）」と呼びます。
+
+分割代入の便利さ： (props) で受け取ると常に props.xxx と書く必要がありますが、({ name }) と書くことでタイピング量を減らし、何を受け取っているか明確にできます。
+
+2. Children（チルドレン）の解答
+children は、コンポーネントを「入れ物（ラッパー）」として使いたい時に非常に便利です。
+
+JavaScript
+// ① 入門
+function Container({ children }) {
+  return (
+    <div style={{ border: '2px solid blue', padding: '10px' }}>
+      {children}
+    </div>
+  );
+}
+
+// ② 基礎 & ③ 初級（スタイル適用）
+function Layout({ title, children }) {
+  const darkStyle = {
+    backgroundColor: '#333',
+    color: 'white',
+    padding: '20px'
+  };
+  return (
+    <div style={darkStyle}>
+      <h2>{title}</h2>
+      <main>{children}</main>
+    </div>
+  );
+}
+
+// ④ 発展
+function ListWrapper({ children }) {
+  return (
+    <ul style={{ listStyle: 'none', backgroundColor: '#f0f0f0' }}>
+      {children}
+    </ul>
+  );
+}
+
+// 呼び出し例
+export default function ChildrenPractice() {
+  return (
+    <Layout title="マイアプリ">
+      <Container>
+        <p>ここはContainerの中身です。</p>
+      </Container>
+      <ListWrapper>
+        <li>アイテム1</li>
+        <li>アイテム2</li>
+      </ListWrapper>
+    </Layout>
+  );
+}
+💡 勘違いしやすいポイント
+特別な予約語： children という名前はReactで決まっている予約語です。タグで囲んだ中身は、自動的に props.children に格納されます。
+
+何でも渡せる： children には、文字列、HTMLタグ、他のReactコンポーネント、あるいはそれらの集まりを自由に渡せます。
+
+3. 条件付きレンダーの解答
+JavaScriptの論理演算子をJSXの中で使いこなすのがコツです。
+
+JavaScript
+// ① 入門：三項演算子
+function LoginStatus({ isLoggedIn }) {
+  return <p>{isLoggedIn ? "ログイン中" : "ログアウト中"}</p>;
+}
+
+// ② 基礎：&& 演算子
+function Notification({ count }) {
+  return (
+    <div>
+      {count > 0 && <span className="badge">未読が{count}件あります</span>}
+    </div>
+  );
+}
+
+// ③ 初級：ステータスに応じた表示
+function StatusMessage({ status }) {
+  if (status === "loading") return <p>読み込み中...</p>;
+  if (status === "error") return <p>エラーが発生しました</p>;
+  if (status === "success") return <p>成功しました！</p>;
+  return null;
+}
+
+// ④ 発展：早期リターン
+function Modal({ isVisible }) {
+  // 表示したくない場合は、何も返さない（null）
+  if (!isVisible) return null;
+
+  return (
+    <div className="modal">
+      <p>モーダルのコンテンツ</p>
+    </div>
+  );
+}
+💡 勘違いしやすいポイント
+&& 演算子の罠： {count && <p>...</p>} と書いた時、count が 0 だと画面に 「0」という数字が表示されてしまいます。これを防ぐには必ず {count > 0 && ...} のように比較演算子を使い、結果を true/false にするのが実務の鉄則です。
+
+可読性： 三項演算子が複雑（ネスト）になりそうな時は、StatusMessage のように if 文で先にリターンしてしまう方がコードが綺麗になります。
+
+4. リストのレンダーの解答
+「データ配列をUI配列に変換する」というイメージです。
+
+JavaScript
+// ① 入門 & ② 基礎
+const users = [
+  { id: 'u1', name: '田中', age: 25 },
+  { id: 'u2', name: '佐藤', age: 30 },
+  { id: 'u3', name: '鈴木', age: 22 },
+];
+
+function UserList() {
+  return (
+    <ul>
+      {users.map((user) => (
+        <li key={user.id}>
+          {user.name} ({user.age}歳)
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// ③ 初級：filter と map の組み合わせ
+function StockList() {
+  const items = [
+    { id: 'p1', name: 'りんご', inStock: true },
+    { id: 'p2', name: 'バナナ', inStock: false },
+    { id: 'p3', name: 'メロン', inStock: true },
+  ];
+
+  return (
+    <ul>
+      {items
+        .filter(item => item.inStock) // 在庫ありのみ抽出
+        .map(item => (
+          <li key={item.id}>{item.name}</li>
+        ))
+      }
+    </ul>
+  );
+}
+
+// ④ 発展：ネストされたリスト
+function CategoryList() {
+  const categories = [
+    {
+      id: 'cat1',
+      name: '果物',
+      items: [
+        { id: 'i1', name: 'りんご' },
+        { id: 'i2', name: 'みかん' }
+      ]
+    },
+    {
+      id: 'cat2',
+      name: '野菜',
+      items: [
+        { id: 'i3', name: 'キャベツ' }
+      ]
+    }
+  ];
+
+  return (
+    <div>
+      {categories.map(cat => (
+        <section key={cat.id}>
+          <h3>{cat.name}</h3>
+          <ul>
+            {cat.items.map(item => (
+              <li key={item.id}>{item.name}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+💡 勘違いしやすいポイント
+なぜ Key が必要なのか： Reactは key を見て「どの要素が変更・追加・削除されたか」を判断します。もし index を使うと、リストの順番が入れ替わった時にReactが混乱し、入力フォームの内容がズレるなどのバグの原因になります。
+
+Key を書く場所： map の直下の要素（一番外側のタグ）に必ず記述してください。
+
+実務でのID： 通常、IDはデータベースから取得した値（UUID や連番 id）を使用します。
+
+
+
+【解説】練習問題 1：自己紹介コンポーネント（JSXの基本）
+この問題のポイントは、「HTMLに見えるけれど、中身はJavaScriptである」というJSXの性質を理解することです。
+	•	変数の埋め込み { } JSXの中でJavaScriptの変数や関数を実行したいときは、必ず { } で囲みます。これは「ここからJSの世界ですよ」という合図です。
+	•	className の理由 JavaScriptにはもともと class というキーワード（クラス定義用）が存在するため、衝突を避けるために className と書くルールになっています。
+	•	1つの親要素で囲む Reactのコンポーネントは、隣り合った複数のタグをそのまま返すことができません。必ず <div> や、中身を書き出さない空のタグ <> ... </>（フラグメント）で包む必要があります。
+
+【解説】練習問題 2：ナビゲーションバーの分離（コンポーネント化）
+実務において、ひとつのファイルに数千行のコードを書くことはありません。機能ごとにファイルを分ける「コンポーネント分割」が必須スキルです。
+	•	export と import の関係 export default Navbar; と書くことで、そのファイルを「商品」として出荷できる状態にします。使う側（App.jsx）では import というトラックでその商品を受け取るイメージです。
+	•	ファイル名とコンポーネント名 Reactでは、コンポーネントの関数名は必ず 大文字（PascalCase） で始めます。小文字（navbar）にすると、Reactはそれを標準のHTMLタグ（divやnavなど）だと勘違いしてエラーや警告を出してしまいます。
+	•	再利用性 一度 Navbar.jsx を作ってしまえば、トップページでもお問い合わせページでも、一行 <Navbar/> と書くだけで同じ見た目・機能を使い回せるのがReactの強みです。
+
+【解説】練習問題 3：商品カード（Props と Children）
+ここは初学者が最初につまずきやすい、かつ最も重要な「データの受け渡し」のセクションです。
+	•	Props（プロップス）は「引数」 function ProductCard({ title, children }) の部分は、普通のJS関数の引数と同じです。親から「タイトルはこれだよ」「中身はこれだよ」と渡されたデータを受け取っています。
+	•	分割代入の活用 昔は props という一つの塊で受け取って props.title と書いていましたが、現在は { title } のように最初から中身を取り出す（分割代入）書き方が実務のデファクトスタンダードです。
+	•	children の特殊性 children はReactが予約している特別な名前です。JavaScript<ProductCard title="商品A">
+	•	  <p>ここがchildrenに入る</p>
+	•	</ProductCard>
+	•	このように、コンポーネントを「挟んで」使うときに、その内側にあるHTML要素が自動的に children という名前で渡されます。これを利用すると、「外枠（カードのデザイン）は共通だけど、中身（テキストやボタン）はバラバラ」という柔軟なUIが作れます。

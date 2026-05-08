@@ -1,0 +1,151 @@
+React基礎練習問題：解答と解説（State & イベント編）
+1. useStateの基本
+① 入門：カウンター
+【解答例】
+JavaScript
+
+import { useState } from 'react';
+
+export default function Counter() {
+  const [count, setCount] = useState(0); // 
+
+  return (
+    <div>
+      <p>現在のカウント: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+1</button>
+    </div>
+  );
+}
+【解説】 Reactで「値が変わったら画面も書き換えたい」ときには必ず useState を使います 。setCount という専用の関数を通して更新することで、Reactに「画面を再描画して！」と伝えることができます。
+② 基礎：入力フォームの同期
+【解答例】
+JavaScript
+
+import { useState } from 'react';
+
+export default function InputSync() {
+  const [text, setText] = useState('');
+
+  const handleChange = (e) => {
+    setText(e.target.value); // 
+  };
+
+  return (
+    <div>
+      <input type="text" value={text} onChange={handleChange} />
+      <p>入力した文字: {text}</p>
+    </div>
+  );
+}
+【解説】
+
+onChange イベントが発生したとき、e.target.value で入力欄の最新の文字を取得できます 。これを State に保存することで、<p> タグの中身とリアルタイムで同期させることができます。
+③ 初級：表示・非表示の切り替え（トグル）
+【解答例】
+JavaScript
+
+import { useState } from 'react';
+
+export default function ToggleText() {
+  const [isVisible, setIsVisible] = useState(false);
+
+  return (
+    <div>
+      <button onClick={() => setIsVisible(!isVisible)}>
+        {isVisible ? '隠す' : '出す'}
+      </button>
+      {isVisible && <p>隠れていたテキストです！</p>}
+    </div>
+  );
+}
+【解説】 真偽値（boolean）の State を使います 。setIsVisible(!isVisible) と書くことで、クリックするたびに true と false を入れ替える（トグルする）ことができます。
+④ 発展：複数のState管理
+【解答例】
+JavaScript
+
+import { useState } from 'react';
+
+export default function FullName() {
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+
+  return (
+    <div>
+      <input 
+        placeholder="姓" 
+        value={lastName} 
+        onChange={(e) => setLastName(e.target.value)} 
+      />
+      <input 
+        placeholder="名" 
+        value={firstName} 
+        onChange={(e) => setFirstName(e.target.value)} 
+      />
+      <p>フルネーム：{lastName} {firstName}</p>
+    </div>
+  );
+}
+【解説】 1つのコンポーネントの中で useState は何回でも呼び出せます 。それぞれの入力欄に対応した個別の State を作るのが、シンプルで管理しやすい方法です。
+
+2. Stateとリストの操作
+① 入門：配列への追加
+【解答例】
+JavaScript
+
+import { useState } from 'react';
+
+export default function ItemAdder() {
+  const [items, setItems] = useState([
+    { id: '1', name: 'アイテム1' }
+  ]);
+
+  const addItem = () => {
+    const newItem = { id: Date.now().toString(), name: `アイテム${items.length + 1}` };
+    setItems([...items, newItem]); // 
+  };
+
+  return (
+    <div>
+      <button onClick={addItem}>アイテムを追加</button>
+      <ul>
+        {items.map(item => <li key={item.id}>{item.name}</li>)}
+      </ul>
+    </div>
+  );
+}
+【解説】 Reactの最重要ルールは「元のState（配列）を直接書き換えない」ことです 。items.push() は使わず、スプレッド構文 [...items, newItem] を使って、古いデータと新しいデータを合わせた「新しい配列」を作成して渡します 。
+② 基礎：特定の項目の削除
+【解答例】
+JavaScript
+
+const deleteItem = (id) => {
+  // 指定されたid以外のアイテムだけを残す（＝指定されたidを消す）
+  const newItems = items.filter(item => item.id !== id); // 
+  setItems(newItems);
+};
+【解説】 削除の実装には filter メソッドが定番です 。条件に一致しないものだけを抽出して新しい配列を作ることで、結果として「特定の項目が消えた配列」を生成できます。
+③ 初級：フォームからリストへ追加
+【解答例】
+JavaScript
+
+const handleAdd = () => {
+  if (inputValue.trim() === '') return;
+  const newItem = { id: crypto.randomUUID(), text: inputValue };
+  setItems([newItem, ...items]); // 新しいのを上に
+  setInputValue(''); // 入力欄をリセット 
+};
+【解説】 追加処理の後に setInputValue('') を呼び出すことで、入力欄を空にする「おもてなし」の実装を忘れないようにしましょう 。
+④ 発展：チェックボックスの状態管理
+【解答例】
+JavaScript
+
+const toggleTodo = (id) => {
+  const newTodos = todos.map(todo => {
+    if (todo.id === id) {
+      return { ...todo, completed: !todo.completed }; // 該当項目だけ書き換え
+    }
+    return todo; // それ以外はそのまま
+  });
+  setTodos(newTodos);
+};
+【解説】 配列内の特定のオブジェクトだけを更新したい場合も map を使います 。条件に合う要素だけを見つけて、中身を書き換えた「新しいオブジェクト」を返すのがReact流の安全な更新方法です。
