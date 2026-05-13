@@ -1,0 +1,10 @@
+.baseColor{
+    background-color: lightblue;
+    color: #333;
+}
+
+.box{
+    composes: accentColor from '../../styles/shared.module.css';
+    border: 2px solid black;
+}
+
